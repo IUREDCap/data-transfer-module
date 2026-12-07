@@ -237,6 +237,7 @@ class DataTransferer
             throw new \Exception($message);
         }
         $destinationData = $destinationProject->exportDataMapAp($destinationParameters);
+        $existingDestinationRecordIds = array_fill_keys(array_keys($destinationData), true);
 
         #-------------------------------------------------------------------------------
         # For each source record, modify or add the record into the destination data
@@ -249,7 +250,8 @@ class DataTransferer
                 $recordId,
                 $secondaryUniqueField,
                 $sourceRows,
-                $destinationData
+                $destinationData,
+                $existingDestinationRecordIds
             );
 
             if ($recordUpdated) {
@@ -276,7 +278,8 @@ class DataTransferer
             $this->transferFiles(
                 $sourceData,
                 $destinationData,
-                $idToSecondaryMap
+                $idToSecondaryMap,
+                $existingDestinationRecordIds
             );
         }
     }
@@ -347,7 +350,8 @@ class DataTransferer
         $recordId,
         $secondaryUniqueField,
         $sourceRows,
-        &$destinationData
+        &$destinationData,
+        $existingDestinationRecordIds
     ) {
         $recordUpdated = false;
         $recordAdded   = false;
@@ -365,11 +369,18 @@ class DataTransferer
             throw new \Exception($message);
         }
 
+        $destinationRecordExists = array_key_exists(
+            $destinationRecordId,
+            $existingDestinationRecordIds
+        );
 
-        if (!array_key_exists($destinationRecordId, $destinationData) && !$this->configuration->createNewRecords()) {
+        #if (!array_key_exists($destinationRecordId, $destinationData) && !$this->configuration->createNewRecords()) {
+        if (!$destinationRecordExists && !$this->configuration->createNewRecords()) {
             # The record ID does not exist in the destination data and the configuration indicates that
             # new records should not be created in the destination project, so stop processing
             ;
+        } elseif ($destinationRecordExists && !$this->configuration->getUpdateRecords()) {
+            # Skip it: The record exists and the user has indicated that updates are not allowed
         } else {
             # The destination record already exists or it can be created
             foreach ($sourceRows as $sourceRow) {
@@ -421,9 +432,11 @@ class DataTransferer
         #---------------------------------------------------
         # Transfer DAG
         #---------------------------------------------------
-        $dagUpdated = $this->transferDag($sourceRows, $destinationRecordId, $destinationData);
-        if ($dagUpdated) {
-            $recordUpdated = true;
+        if (!$destinationRecordExists || $this->configuration->getUpdateRecords()) {
+            $dagUpdated = $this->transferDag($sourceRows, $destinationRecordId, $destinationData);
+            if ($dagUpdated) {
+                $recordUpdated = true;
+            }
         }
 
         return $recordUpdated;
@@ -827,7 +840,8 @@ class DataTransferer
     public function transferFiles(
         $sourceData,
         $destinationData,
-        $idToSecondaryMap
+        $idToSecondaryMap ,
+        $existingDestinationRecordIds
     ) {
         #---------------------------------------------------------
         # Create temporary directory to store files in
@@ -844,13 +858,23 @@ class DataTransferer
         foreach ($sourceData as $recordId => $sourceRows) {
             $secondaryUniqueField = $idToSecondaryMap[$recordId] ?? null;
 
-            $this->transferFilesInRecord($sourceRows, $recordId, $secondaryUniqueField, $destinationData, $tempDir);
+            $this->transferFilesInRecord($sourceRows
+                , $recordId
+                , $secondaryUniqueField
+                , $destinationData
+                , $tempDir
+                , $existingDestinationRecordIds);
         }
 
         rmdir($tempDir);
     }
 
-    public function transferFilesInRecord($sourceRows, $recordId, $secondaryUniqueField, &$destinationData, $tempDir)
+    public function transferFilesInRecord($sourceRows
+        , $recordId
+        , $secondaryUniqueField
+        , &$destinationData
+        , $tempDir
+        , $existingDestinationRecordIds)
     {
         $recordUpdated = false;
 
@@ -863,10 +887,17 @@ class DataTransferer
             throw new \Exception($message);
         }
 
+        $destinationRecordExists = array_key_exists(
+            $destinationRecordId,
+            $existingDestinationRecordIds
+        );
+
         if (!array_key_exists($destinationRecordId, $destinationData) && !$this->configuration->createNewRecords()) {
             # The record ID does not exist in the destination data and the configuration indicates that
             # new records should not be created in the destination project, so stop processing
             ;
+        } elseif ($destinationRecordExists && !$this->configuration->getUpdateRecords()) {
+            # Skip: Record exists and user has disallowed updates
         } else {
             foreach ($sourceRows as $sourceRow) {
                 $sourceEvent          = $sourceRow['redcap_event_name'] ?? null;
