@@ -840,7 +840,7 @@ class DataTransferer
     public function transferFiles(
         $sourceData,
         $destinationData,
-        $idToSecondaryMap ,
+        $idToSecondaryMap,
         $existingDestinationRecordIds
     ) {
         #---------------------------------------------------------
@@ -858,24 +858,27 @@ class DataTransferer
         foreach ($sourceData as $recordId => $sourceRows) {
             $secondaryUniqueField = $idToSecondaryMap[$recordId] ?? null;
 
-            $this->transferFilesInRecord($sourceRows
-                , $recordId
-                , $secondaryUniqueField
-                , $destinationData
-                , $tempDir
-                , $existingDestinationRecordIds);
+            $this->transferFilesInRecord(
+                $sourceRows,
+                $recordId,
+                $secondaryUniqueField,
+                $destinationData,
+                $tempDir,
+                $existingDestinationRecordIds
+            );
         }
 
         rmdir($tempDir);
     }
 
-    public function transferFilesInRecord($sourceRows
-        , $recordId
-        , $secondaryUniqueField
-        , &$destinationData
-        , $tempDir
-        , $existingDestinationRecordIds)
-    {
+    public function transferFilesInRecord(
+        $sourceRows,
+        $recordId,
+        $secondaryUniqueField,
+        &$destinationData,
+        $tempDir,
+        $existingDestinationRecordIds
+    ) {
         $recordUpdated = false;
 
         if ($this->configuration->getRecordMatch() === Configuration::MATCH_RECORD_ID) {

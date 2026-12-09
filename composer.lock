@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "84b9fe5503ba5c324449d853e447bc0a",
+    "content-hash": "d250483bf23b13d974a154c20bfdb0ab",
     "packages": [
         {
             "name": "iu-redcap/phpcap",
-            "version": "1.5.4",
+            "version": "1.5.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/IUREDCap/phpcap.git",
-                "reference": "970571a0fe35f0a458464b44a4b5e38d57222fd9"
+                "reference": "5b821f93ce1eaa7ee3bc04be541e03ff98660a7f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/IUREDCap/phpcap/zipball/970571a0fe35f0a458464b44a4b5e38d57222fd9",
-                "reference": "970571a0fe35f0a458464b44a4b5e38d57222fd9",
+                "url": "https://api.github.com/repos/IUREDCap/phpcap/zipball/5b821f93ce1eaa7ee3bc04be541e03ff98660a7f",
+                "reference": "5b821f93ce1eaa7ee3bc04be541e03ff98660a7f",
                 "shasum": ""
             },
             "require": {
@@ -48,9 +48,9 @@
             ],
             "support": {
                 "issues": "https://github.com/IUREDCap/phpcap/issues",
-                "source": "https://github.com/IUREDCap/phpcap/tree/1.5.4"
+                "source": "https://github.com/IUREDCap/phpcap/tree/1.5.5"
             },
-            "time": "2026-03-10T15:33:54+00:00"
+            "time": "2026-06-15T21:39:13+00:00"
         }
     ],
     "packages-dev": [],
